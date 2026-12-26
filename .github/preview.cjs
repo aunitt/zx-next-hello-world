@@ -18,21 +18,18 @@ function screen(directory, [file, label]) {
     </button></section>`
 }
 
-function report(sha, runUrl) {
-  const { RUNNER_TEMP, TEST_RESULT, RESULTS_URL, PROGRAM_URL } = process.env
-  const passed = TEST_RESULT === 'success'
-  const directory = join(RUNNER_TEMP, 'results', 'build')
+function report(sha, passed) {
+  const directory = join(process.env.RUNNER_TEMP, 'results', 'build')
 
   return `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JNEXT screenshots</title>
-<base target="_blank">
 <style>
   :root { color-scheme: light dark; font: 15px system-ui, sans-serif }
   body { margin: 1rem }
-  header, footer { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center }
+  header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center }
   h1 { font-size: 1.2rem; margin: 0 }
   h2 { font-size: 1rem; font-weight: 500 }
   strong { color: light-dark(#b42318, #ff9389) }
@@ -50,11 +47,7 @@ function report(sha, runUrl) {
   <code>${sha.slice(0, 7)}</code>
 </header>
 <main>${screens.map(item => screen(directory, item)).join('\n')}</main>
-<footer>
-  <a href="${runUrl}">Workflow run</a>
-  ${RESULTS_URL ? `<a href="${RESULTS_URL}">Logs and screenshots</a>` : ''}
-  ${passed && PROGRAM_URL ? `<a href="${PROGRAM_URL}">Download hello.nex</a>` : ''}
-</footer>
+<footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {
     button.onclick = () => {
@@ -74,12 +67,19 @@ module.exports = async ({ github, context }) => {
   const { data: current } = await github.rest.pulls.get(target)
   if (current.state !== 'open' || current.head.sha !== pr.head.sha) return
 
+  const publish = (name, type, body) =>
+    github.request('PUT /repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{name}', {
+      ...target, name, type, body, commit_oid: pr.head.sha,
+    })
+
+  const { TEST_RESULT, RESULTS_URL, PROGRAM_URL } = process.env
+  const passed = TEST_RESULT === 'success'
+  await publish('JNEXT screenshots', 'embedded_html', report(pr.head.sha, passed))
+
+  // GitHub's HTML preview blocks navigation. Markdown lets reviewers open the links.
   const run = `${context.payload.repository.html_url}/actions/runs/${context.runId}`
-  await github.request('PUT /repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{name}', {
-    ...target,
-    name: 'JNEXT screenshots',
-    type: 'embedded_html',
-    commit_oid: pr.head.sha,
-    body: report(pr.head.sha, run),
-  })
+  const links = [`[View workflow run](${run})`]
+  if (RESULTS_URL) links.push(`[Logs and screenshots](${RESULTS_URL})`)
+  if (passed && PROGRAM_URL) links.push(`[Download hello.nex](${PROGRAM_URL})`)
+  await publish('JNEXT downloads', 'generic', links.join(' · '))
 }
