@@ -7,6 +7,10 @@ How do you test a ZX Spectrum Next program in GitHub Actions? This small C examp
 
 Press **SPACE** to change the greeting. Reload the program to start again.
 
+| Waiting for SPACE | After pressing SPACE |
+| :---: | :---: |
+| ![Hello, World! with a prompt to press SPACE](https://github.com/user-attachments/assets/081d3ad1-3da0-4e2e-82e4-4d039cabf313) | ![Hello, Spectrum Next! in green](https://github.com/user-attachments/assets/2c2a99df-2e4c-455a-9df5-584d89b4b73c) |
+
 Open the [screenshot report from an example pull request](https://github.com/aunitt/zx-next-hello-world/pull/2/artifacts/1) and select **Preview** to zoom in.
 
 ## Use this template
