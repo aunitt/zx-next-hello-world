@@ -1,9 +1,36 @@
 # Hello World for the ZX Spectrum Next
 
-A starter project for building a small C program with [z88dk](https://github.com/z88dk/z88dk) and running it on the [ZX Spectrum Next](https://www.specnext.com/).
+A small C program that you can build with [z88dk](https://github.com/z88dk/z88dk) and test in [JNEXT](https://github.com/jorgegv/jnext). Press **SPACE** to change the white “Hello, World!” to a green “Hello, Spectrum Next!”. Reload the program to start again.
 
-The first milestone is to produce a `.nex` file, run it in [JNEXT](https://github.com/jorgegv/jnext) and verify the greeting in GitHub Actions.
+## Try it without compiling
+
+1. Install [JNEXT](https://github.com/jorgegv/jnext/releases).
+2. Sign in to GitHub, open a successful [workflow run](https://github.com/aunitt/zx-next-hello-world/actions/workflows/ci.yml) and download the **hello** artifact.
+3. Unzip it and open `hello.nex` in JNEXT. You can also run `jnext --no-sdcard --load hello.nex` from the directory containing the file.
+
+The program includes an 8×8 font and reads the keyboard directly. The emulator tests need neither a ROM nor an SD card image.
+
+## Build and run
+
+Use a POSIX shell with GNU Make. Follow the [z88dk installation guide](https://github.com/z88dk/z88dk/wiki/installation) and choose a build with zsdcc. Put z88dk’s `bin` directory and GNU `m4` on your `PATH`, then set `ZCCCFG` to z88dk’s `lib/config` directory. Run `zcc` to check the compiler banner.
+
+From the repository root, run the commands you need.
+
+| Command | Result |
+| --- | --- |
+| `make` | Builds `build/hello.nex` and the matching `build/hello.map` symbol file. |
+| `make run` | Builds and opens the program in JNEXT. |
+| `make test` | Builds and runs both tests in JNEXT without a window. |
+| `make clean` | Removes the generated `build/` directory. |
+
+For running and testing, put `jnext` on your `PATH` or pass its location to Make, for example `make test JNEXT="/path/to/jnext"`. The [CI workflow](.github/workflows/ci.yml) lists the exact tool versions used on GitHub.
+
+## What the tests check
+
+Both tests compare the opening screen with a saved Spectrum screen and read `greeting_state` using the symbol file. One test leaves the keyboard alone. The other presses and releases SPACE. At the same point in each run, JNEXT checks the screen and state again. This catches a program that advances on a timer.
+
+Local screenshots appear in `build/`. Each CI run saves logs and available PNGs in **test-results**, including on failure. Only a passing run publishes **hello**.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The program uses z88dk’s runtime and Clairsys font. See the [z88dk licence](https://github.com/z88dk/z88dk/blob/master/LICENSE).

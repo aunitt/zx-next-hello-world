@@ -1,0 +1,8 @@
+on frame 58 do
+    screenshot "build/idle.png"
+end
+on frame 60 do
+    assert mem[@greeting_state] == 1 "Advanced without SPACE"
+    compare_scr "tests/initial.scr" "Screen changed without SPACE"
+    exit 0
+end

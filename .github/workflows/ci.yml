@@ -1,0 +1,60 @@
+name: Hello World
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test in JNEXT
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # z88dk revision 3e7b1f9af0, pinned to the published multi-platform image.
+      Z88DK_IMAGE: z88dk/z88dk@sha256:59feb03408d239f04ca91e8538eed8b9debf4f13e6e72678b7adedfb1e8d5dea
+      JNEXT_VERSION: 1.5.46
+      JNEXT_SHA256: 658d07367394c1aad569c51a781afc6d57b6c04313c02ad6023844a9eb7b0020
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install JNEXT
+        shell: bash
+        run: |
+          exec > >(tee setup.log) 2>&1
+          package="jnext_${JNEXT_VERSION}_ubuntu24.04_amd64.deb"
+          curl -fsSL --retry 3 "https://github.com/jorgegv/jnext/releases/download/v${JNEXT_VERSION}/$package" -o "$RUNNER_TEMP/jnext.deb"
+          echo "$JNEXT_SHA256  $RUNNER_TEMP/jnext.deb" | sha256sum --check
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends "$RUNNER_TEMP/jnext.deb"
+
+      - name: Compile and run both emulator tests
+        shell: bash
+        run: |
+          compiler="docker run --rm --user $(id -u):$(id -g) -v $PWD:/src $Z88DK_IMAGE zcc"
+          make test ZCC="$compiler" 2>&1 | tee test.log
+
+      - name: Save logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: |
+            setup.log
+            test.log
+            build/*.png
+
+      - name: Save the tested program
+        uses: actions/upload-artifact@v7
+        with:
+          name: hello
+          path: build/hello.nex
+          if-no-files-found: error

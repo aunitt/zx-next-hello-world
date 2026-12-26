@@ -1,0 +1,11 @@
+on frame 32 do
+    press "SPACE" for 5
+end
+on frame 58 do
+    screenshot "build/after-space.png"
+end
+on frame 60 do
+    assert mem[@greeting_state] == 2 "Expected GREETED after SPACE"
+    compare_scr "tests/after-space.scr" "Greeting after SPACE changed"
+    exit 0
+end
