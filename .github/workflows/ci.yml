@@ -22,7 +22,7 @@ jobs:
       JNEXT_SHA256: 658d07367394c1aad569c51a781afc6d57b6c04313c02ad6023844a9eb7b0020
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -44,7 +44,7 @@ jobs:
 
       - name: Save logs and screenshots
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: |
@@ -53,7 +53,7 @@ jobs:
             build/*.png
 
       - name: Save the tested program
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: hello
           path: build/hello.nex
