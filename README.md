@@ -31,6 +31,14 @@ Both tests compare the opening screen with a saved Spectrum screen and read `gre
 
 Local screenshots appear in `build/`. Each CI run saves logs and available PNGs in **test-results**, including on failure. Only a passing run publishes **hello**.
 
+## Review screenshots on a pull request
+
+Open **Artifacts → JNEXT screenshots → Preview** on the pull request. Select an image to enlarge it. Check that the initial and idle screens match and that SPACE changes the greeting. A new run updates the same report, so check the commit shown above the images.
+
+In the same tab, **JNEXT downloads** links to the workflow run, logs and available screenshots. A passing run also links to the tested program.
+
+If the tab is missing, [enable Pull Request Artifacts](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/adding-artifacts-to-a-pull-request). For fork and Dependabot pull requests, download **test-results** from the Actions run instead.
+
 ## Licence
 
 [MIT](LICENSE). The program uses z88dk’s runtime and Clairsys font. See the [z88dk licence](https://github.com/z88dk/z88dk/blob/master/LICENSE).

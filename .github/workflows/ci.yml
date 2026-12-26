@@ -15,6 +15,9 @@ jobs:
     if: github.event.deleted != true
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      results: ${{ steps.results.outputs.artifact-url }}
+      program: ${{ steps.program.outputs.artifact-url }}
     env:
       # z88dk revision 3e7b1f9af0, pinned to the published multi-platform image.
       Z88DK_IMAGE: z88dk/z88dk@sha256:59feb03408d239f04ca91e8538eed8b9debf4f13e6e72678b7adedfb1e8d5dea
@@ -43,6 +46,7 @@ jobs:
           make test ZCC="$compiler" 2>&1 | tee test.log
 
       - name: Save logs and screenshots
+        id: results
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -53,8 +57,40 @@ jobs:
             build/*.png
 
       - name: Save the tested program
+        id: program
         uses: actions/upload-artifact@v7
         with:
           name: hello
           path: build/hello.nex
           if-no-files-found: error
+
+  preview:
+    name: Publish JNEXT screenshots
+    needs: test
+    # Fork and Dependabot PRs have read-only tokens. Keep their Actions downloads.
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency: jnext-preview-${{ github.event.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        if: needs.test.outputs.results
+        with:
+          name: test-results
+          path: ${{ runner.temp }}/results
+      - uses: actions/github-script@v9
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+          RESULTS_URL: ${{ needs.test.outputs.results }}
+          PROGRAM_URL: ${{ needs.test.outputs.program }}
+        with:
+          script: await require('./.github/preview.cjs')({ github, context })
