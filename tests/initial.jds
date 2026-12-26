@@ -1,0 +1,8 @@
+# A screenshot is written at a frame boundary. Capture before asserting.
+on frame 28 do
+    screenshot "build/initial.png"
+end
+on frame 30 do
+    assert mem[@greeting_state] == 1 "Expected WAITING at startup"
+    compare_scr "tests/initial.scr" "Opening greeting or prompt changed"
+end
