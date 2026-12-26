@@ -1,0 +1,15 @@
+# Local build output
+/build/
+*.o
+*.map
+*.nex
+zcc_opt.def
+
+# Emulator state and SD card images
+*.jns
+*.img
+*.mmc
+
+# macOS
+.DS_Store
+._*
