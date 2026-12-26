@@ -1,6 +1,19 @@
 # Hello World for the ZX Spectrum Next
 
-A small C program that you can build with [z88dk](https://github.com/z88dk/z88dk) and test in [JNEXT](https://github.com/jorgegv/jnext). Press **SPACE** to change the white “Hello, World!” to a green “Hello, Spectrum Next!”. Reload the program to start again.
+[![Build and test in JNEXT](https://github.com/aunitt/zx-next-hello-world/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aunitt/zx-next-hello-world/actions/workflows/ci.yml)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
+How do you test a ZX Spectrum Next program in GitHub Actions? This small C example builds a `.nex` with [z88dk](https://github.com/z88dk/z88dk), runs it in [JNEXT](https://github.com/jorgegv/jnext) and checks both the screen and a byte in memory. The same `make test` command runs locally and in CI.
+
+Press **SPACE** to change the greeting. Reload the program to start again.
+
+Open the [screenshot report from an example pull request](https://github.com/aunitt/zx-next-hello-world/pull/2/artifacts/1) and select **Preview** to zoom in.
+
+## Use this template
+
+Choose [Use this template](https://github.com/aunitt/zx-next-hello-world/generate) on GitHub to start your own project. In your README, update the build badge and Actions links to point to your repository. The [workflow](.github/workflows/ci.yml) runs on every branch push and on pull requests into `main`.
+
+To see a visual regression, change one letter in [the greeting](src/hello.c) on a branch and open a pull request. The screen comparison should fail. Inspect the captured image, then restore the letter and push again.
 
 ## Try it without compiling
 
