@@ -40,7 +40,14 @@ From the repository root, run the commands you need.
 | `make test` | Builds and runs both tests in JNEXT without a window. |
 | `make clean` | Removes the generated `build/` directory. |
 
-For running and testing, put `jnext` on your `PATH` or pass its location to Make, for example `make test JNEXT="/path/to/jnext"`. The [CI workflow](.github/workflows/ci.yml) lists the exact tool versions used on GitHub.
+For running and testing, put `jnext` on your `PATH` or pass its location to Make, for example `make test JNEXT="/path/to/jnext"`. The [CI workflow](.github/workflows/ci.yml) pins the [zx-next-ci](https://github.com/aunitt/zx-next-ci) image by digest. It includes z88dk and JNEXT for Linux AMD64 and ARM64.
+
+To run both tests with Docker, use this command from the repository root. Docker writes the program and screenshots to the local `build/` directory.
+
+```sh
+docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$PWD:/src" ghcr.io/aunitt/zx-next-ci:0.1.3 make test
+```
 
 ## What the tests check
 

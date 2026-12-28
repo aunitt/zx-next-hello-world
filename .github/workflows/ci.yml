@@ -19,31 +19,23 @@ jobs:
       results: ${{ steps.results.outputs.artifact-url }}
       program: ${{ steps.program.outputs.artifact-url }}
     env:
-      # z88dk revision 3e7b1f9af0, pinned to the published multi-platform image.
-      Z88DK_IMAGE: z88dk/z88dk@sha256:59feb03408d239f04ca91e8538eed8b9debf4f13e6e72678b7adedfb1e8d5dea
-      JNEXT_VERSION: 1.5.46
-      JNEXT_SHA256: 658d07367394c1aad569c51a781afc6d57b6c04313c02ad6023844a9eb7b0020
+      # zx-next-ci 0.1.3 includes z88dk 28293, JNEXT 1.5.46 (LTO + PGO) and ImageMagick.
+      CI_IMAGE: ghcr.io/aunitt/zx-next-ci@sha256:ae03b3103102a55578e2709f4d04fc8054e1dad587268250210fc39c5d46b1dd
 
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - name: Install JNEXT
+      - name: Pull the pinned build and test image
         shell: bash
-        run: |
-          exec > >(tee setup.log) 2>&1
-          package="jnext_${JNEXT_VERSION}_ubuntu24.04_amd64.deb"
-          curl -fsSL --retry 3 "https://github.com/jorgegv/jnext/releases/download/v${JNEXT_VERSION}/$package" -o "$RUNNER_TEMP/jnext.deb"
-          echo "$JNEXT_SHA256  $RUNNER_TEMP/jnext.deb" | sha256sum --check
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends "$RUNNER_TEMP/jnext.deb"
+        run: docker pull "$CI_IMAGE" 2>&1 | tee setup.log
 
       - name: Compile and run both emulator tests
         shell: bash
         run: |
-          compiler="docker run --rm --user $(id -u):$(id -g) -v $PWD:/src $Z88DK_IMAGE zcc"
-          make test ZCC="$compiler" 2>&1 | tee test.log
+          docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD:/src" "$CI_IMAGE" make test 2>&1 | tee test.log
 
       - name: Save logs and screenshots
         id: results
